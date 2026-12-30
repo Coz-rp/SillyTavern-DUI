@@ -1,0 +1,105 @@
+<div class="dui-settings">
+    <div class="inline-drawer">
+        <div class="inline-drawer-toggle inline-drawer-header">
+            <b class="dui-brand" title="Drafting Under the Influence: better prose, less slop"><i class="fa-solid fa-pen-nib"></i> DUI</b>
+            <label class="dui-switch dui-power" for="dui_enabled" title="DUI on or off. While it's off, replies come through untouched, the pen button still toggles replies it already fixed, and Run on last reply still runs it once."><input type="checkbox" id="dui_enabled"></label>
+            <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+        </div>
+        <div class="inline-drawer-content dui-body">
+            <section class="dui-section">
+                <div class="dui-group"><i class="fa-solid fa-microchip"></i><span>Models</span> <i class="dui-help-toggle fa-solid fa-circle-question" data-help="model" title="Which model to use" tabindex="0"></i></div>
+                <div class="dui-help" data-help="model">
+                    DUI reaches a model through one of your connection profiles (plug menu → Connection Profile). Use a local or budget model here, not your roleplay model. The fixes send the flagged lines with a little context. The reviewer sends the whole reply, with the card, your last message, and the two replies before it. A cheap API model costs next to nothing, but they aren't equally good at this. Local models (KoboldCpp, Ollama…) work too, though they haven't been measured.
+                </div>
+                <div id="dui_no_profiles" class="dui-warning" style="display:none">No connection profiles yet. Save one in the plug menu, then pick it here.</div>
+                <label class="dui-field dui-stack">
+                    <span><b>Fixes <i class="dui-help-toggle fa-solid fa-circle-question" data-help="fixmodel" title="What this model does" tabindex="0"></i></b></span>
+                    <select id="dui_profile" class="text_pole"></select>
+                </label>
+                <div class="dui-help" data-help="fixmodel">Rewrites the lines the rule pass flags, and fixes the marks you ask it to. In testing, Sonnet 5.5 made the best fixes of the three models tried, ahead of Gemini 3.8 Flash and GPT-6 Luna.</div>
+                <label class="dui-field dui-stack">
+                    <span><b>Reviewer <i class="dui-help-toggle fa-solid fa-circle-question" data-help="revmodel" title="What this model does" tabindex="0"></i></b></span>
+                    <select id="dui_review_profile" class="text_pole"></select>
+                </label>
+                <div class="dui-help" data-help="revmodel">Reads each reply and marks what breaks your style sheet. In testing, GPT-6 Luna marked the most, Gemini 3.8 Flash marked less with fewer false alarms, and Haiku 5.5 missed far more than either. Luna and Gemini were tested at low reasoning effort, which the profile's preset sets.</div>
+                <label class="dui-field dui-stack">
+                    <span><b>Verifier <i class="dui-help-toggle fa-solid fa-circle-question" data-help="vermodel" title="What this model does" tabindex="0"></i></b></span>
+                    <select id="dui_verifier_profile" class="text_pole"></select>
+                </label>
+                <div class="dui-help" data-help="vermodel">Reads every fix of a mark blind before it lands. If the fix doesn't hold up, the reply stays as it was. With Sonnet 5.5 fixing, Gemini 3.8 Flash did this best in testing, ahead of Sonnet 5.5 checking its own fixes and well ahead of GPT-6 Luna.</div>
+            </section>
+
+            <section class="dui-section">
+                <div class="dui-group"><i class="fa-solid fa-glasses"></i><span>Reviewer</span> <i class="dui-help-toggle fa-solid fa-circle-question" data-help="review" title="How the reviewer works" tabindex="0"></i></div>
+                <div class="dui-help" data-help="review">
+                    After each reply, a model reads the whole thing the way an editor would, with the card and the scene in mind, and marks the lines that break your style sheet. It's one extra model call, it runs after the reply lands, and it holds nothing up. It changes nothing by itself: the small pen beside the reply's name counts its marks, and tapping it shows each one and why. From there, <b>Fix this</b> has a model cut or rewrite the line, and a second model reads the result blind and can turn it down. <b>Rewrite from here</b> and <b>Second take</b> have your writer try again on a new swipe, so the reply you have stays one swipe back. Telling it which marks are right shows you which rules to trust. Every rule is plain text you can change, and you can write your own.
+                </div>
+                <label class="dui-field">
+                    <span><b>Mark what breaks the style sheet</b></span>
+                    <label class="dui-switch" for="dui_review_on"><input type="checkbox" id="dui_review_on"></label>
+                </label>
+                <div id="dui_sheet" class="menu_button dui-wide-button" role="button" tabindex="0"><i class="fa-solid fa-list-check"></i> Style sheet <small id="dui_sheet_count"></small></div>
+            </section>
+
+            <section class="dui-section">
+                <div class="dui-group"><i class="fa-solid fa-compass"></i><span>Delivery</span></div>
+                <label class="dui-field">
+                    <span><b>Steer the next reply <i class="dui-help-toggle fa-solid fa-circle-question" data-help="steer" title="How steering works" tabindex="0"></i></b></span>
+                    <label class="dui-switch" for="dui_steer"><input type="checkbox" id="dui_steer"></label>
+                </label>
+                <div class="dui-help" data-help="steer">
+                    Before each reply is written, DUI checks what the reviewer found in your last four replies. When a rule broke in two of them, a short note just before your last message restates that rule, so the next reply avoids it with no extra call. A mark you called wrong doesn't count, and neither does a rule you've switched off here. With the reviewer off, DUI reads your last few replies for what they keep doing instead: phrases that come back, stock phrases used again and again, and so on. Chats whose replies are notes or lists get no note. Works with any preset.
+                    <div class="dui-note"><small id="dui_steer_note">Right now: no note.</small></div>
+                </div>
+                <label class="dui-field">
+                    <span><b>Show replies once they're fixed <i class="dui-help-toggle fa-solid fa-circle-question" data-help="hold" title="What this does" tabindex="0"></i></b></span>
+                    <label class="dui-switch" for="dui_hold"><input type="checkbox" id="dui_hold"></label>
+                </label>
+                <div class="dui-help" data-help="hold">The reply stays blurred under "Polishing…" until the fixes are in, so you read only the fixed version. Fixing starts while the reply is still streaming. If a rule is set to fix right away, this waits for that too.</div>
+                <label class="dui-field">
+                    <span><b>Suggest only <i class="dui-help-toggle fa-solid fa-circle-question" data-help="suggest" title="What this does" tabindex="0"></i></b></span>
+                    <label class="dui-switch" for="dui_suggest"><input type="checkbox" id="dui_suggest"></label>
+                </label>
+                <div class="dui-help" data-help="suggest">Fixes wait in the reply's list until you apply them. Nothing changes by itself.</div>
+                <label class="dui-field">
+                    <span><b>Always underline <i class="dui-help-toggle fa-solid fa-circle-question" data-help="underline" title="What this does" tabindex="0"></i></b></span>
+                    <label class="dui-switch" for="dui_underline"><input type="checkbox" id="dui_underline"></label>
+                </label>
+                <div class="dui-help" data-help="underline">Keep changes and marks underlined while you read. Off, they show only while a reply's list is open.</div>
+            </section>
+
+            <section class="dui-section">
+                <div class="dui-group"><i class="fa-solid fa-pen-nib"></i><span>What it fixes</span> <i class="dui-help-toggle fa-solid fa-circle-question" data-help="fixes" title="How DUI works" tabindex="0"></i></div>
+                <div class="dui-help" data-help="fixes">
+                    After each reply, a quick rule pass flags suspect lines and the model rewrites only those; nothing else in the reply changes. A rewrite that would add content, bring in another stock phrase, or leave a sentence cut off is refused. The reply still reads clean: a small pen beside its name counts what DUI did. Tap it to open the list under the reply and underline each change, then undo one, keep it, or switch that kind of fix off for this chat. If you keep undoing a kind of fix, it drops to a mark and says so. Repeats and your slop list are only marked for now (in the status line and the voice report) and left as written. <i class="fa-solid fa-pen-nib"></i> in a message's menu switches between the original and the fixed version.
+                </div>
+                <div class="dui-pills">
+                    <label class="dui-pill" for="dui_chk_banlist" title="Stock phrases and common model tells"><input type="checkbox" id="dui_chk_banlist"><span>Stock phrases</span></label>
+                    <label class="dui-pill" for="dui_chk_contrast" title="&quot;Not X, but Y&quot; framing"><input type="checkbox" id="dui_chk_contrast"><span>Not X, but Y</span></label>
+                    <label class="dui-pill" for="dui_chk_staccato" title="Dialogue chopped into fragments"><input type="checkbox" id="dui_chk_staccato"><span>Chopped dialogue</span></label>
+                    <label class="dui-pill" for="dui_chk_fragments" title="Narration in sentence fragments"><input type="checkbox" id="dui_chk_fragments"><span>Fragments</span></label>
+                    <label class="dui-pill" for="dui_chk_echo" title="Speech that echoes your words back"><input type="checkbox" id="dui_chk_echo"><span>Echoing you</span></label>
+                    <label class="dui-pill" for="dui_chk_repetition" title="Phrases repeated from recent replies (marked only, for now)"><input type="checkbox" id="dui_chk_repetition"><span>Repeats</span></label>
+                    <label class="dui-pill" for="dui_chk_authorship" title="Narration that acts, speaks or decides for you (&quot;You nod.&quot;); kept when your own message said it"><input type="checkbox" id="dui_chk_authorship"><span>Acting for you</span></label>
+                    <label class="dui-pill" for="dui_chk_restatements" title="A line that says itself twice (&quot;You did it. You really did it.&quot;)"><input type="checkbox" id="dui_chk_restatements"><span>Saying it twice</span></label>
+                    <label class="dui-pill" for="dui_free_closingQuestion" title="A closing line of narration asking what you do. Needs no model."><input type="checkbox" id="dui_free_closingQuestion"><span>"What do you do?"</span></label>
+                    <label class="dui-pill" for="dui_free_emDash" title="Em dashes after the first sentence that has them become commas. Needs no model."><input type="checkbox" id="dui_free_emDash"><span>Extra em dashes</span></label>
+                    <label class="dui-pill" for="dui_free_cum" title="&quot;Come&quot; for an orgasm becomes &quot;cum&quot;, only in a plainly sexual paragraph. Needs no model."><input type="checkbox" id="dui_free_cum"><span>Cum, not come</span></label>
+                </div>
+                <div id="dui_off_here" class="dui-here" style="display:none"></div>
+                <div id="dui_suggestions" class="dui-here" style="display:none"></div>
+                <label class="dui-field dui-stack">
+                    <span><b>Slop list <i class="dui-help-toggle fa-solid fa-circle-question" data-help="slop" title="What this does" tabindex="0"></i></b></span>
+                    <textarea id="dui_personal" class="text_pole textarea_compact" rows="3" placeholder="doesn't quite reach her eyes"></textarea>
+                </label>
+                <div class="dui-help" data-help="slop">Phrases DUI watches for (marked only, for now). One per line; # starts a comment.</div>
+                <div class="dui-buttons">
+                    <div id="dui_log" class="menu_button dui-wide-button" title="Every fix and mark in this chat, by rule"><i class="fa-solid fa-list-ul"></i> This chat</div>
+                    <div id="dui_report" class="menu_button dui-wide-button" title="What DUI flagged, marked and fixed per model, its false alarms, and each model's fingerprint from your chats"><i class="fa-solid fa-chart-column"></i> Voice report</div>
+                    <div id="dui_run" class="menu_button dui-wide-button" title="Run DUI on the last reply now, even while it's off"><i class="fa-solid fa-wand-sparkles"></i> Run on last reply</div>
+                </div>
+            </section>
+            <div class="dui-status"><small id="dui_status"></small></div>
+        </div>
+    </div>
+</div>

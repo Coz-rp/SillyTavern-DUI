@@ -1,0 +1,15 @@
+{
+    "display_name": "DUI",
+    "loading_order": 151,
+    "requires": [],
+    "optional": [
+        "connection-manager"
+    ],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Coz + Claude",
+    "version": "v1",
+    "description": "Drafting Under the Influence: better prose, less slop. Steers each reply away from your model's habits before it is written, fixes the stock lines that slip through with a cheap model you pick (only the flagged lines change), and learns your model's fingerprint from your chats. One tap brings the original back.",
+    "homePage": "https://github.com/Coz-rp/SillyTavern-DUI",
+    "generate_interceptor": "duiSteer"
+}
